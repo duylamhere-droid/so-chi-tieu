@@ -162,11 +162,10 @@ button:active{transform:scale(.97);opacity:.85}
 /* Lists & Rows */
 .tx{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:0.5px solid var(--line);cursor:pointer}
 .tx:last-child{border-bottom:0}
-.ic{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none;background:rgba(15,23,42,.05);border:1px solid var(--glass-bd);box-shadow:0 3px 10px -4px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.6)}
-:root[data-theme="dark"] .ic{background:rgba(255,255,255,.085);box-shadow:0 4px 12px -4px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
-.sp-ico{display:inline-block;flex:none;background-image:url('icons.webp');background-size:800% 400%;background-repeat:no-repeat;filter:drop-shadow(0 1.5px 3px rgba(0,0,0,.22))}
-.cats button span{display:flex;align-items:center;justify-content:center;height:30px}
-.ring-em{display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.ic{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;flex:none;background:rgba(255,255,255,.85);border:1px solid rgba(15,23,42,.08);box-shadow:0 2px 8px -2px rgba(15,23,42,.08)}
+:root[data-theme="dark"] .ic{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.16);box-shadow:0 3px 10px -3px rgba(0,0,0,.4)}
+.cats button span{display:flex;align-items:center;justify-content:center;height:28px;font-size:21px;line-height:1}
+.ring-em{display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
 .tx .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;font-weight:500;letter-spacing:-.1px}
 .tag{display:inline-block;font-size:11px;font-weight:500;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--ink2);margin-right:4px}
 .amt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14.5px;letter-spacing:-.2px}
@@ -595,27 +594,12 @@ function icStyle(mau, laKhac){
   const c = mau || 'var(--acc)';
   return `background:color-mix(in srgb,${c} 13%,var(--soft));border-color:color-mix(in srgb,${c} 28%,var(--glass-bd))`;
 }
-/* Bộ 15 · Bold Swiss Geometric thật (icons.webp sprite 8×4, 104KB, nền trong suốt) */
-const ICO_IDX = {
-  'Ăn uống':0, 'Cafe & Ăn vặt':1, 'Đi lại':2, 'Mua sắm':3,
-  'Chăm sóc bản thân':4, 'Quan hệ & Xã giao':5, 'Giải trí':6, 'Nhà & Sinh hoạt':7,
-  'Hóa đơn & Gói':8, 'Bảo trì & Sửa chữa':9, 'Sức khỏe':10, 'Thể thao':11,
-  'Học tập':12, 'Gia đình':13, 'Khác':14, 'Thu khác':14, 'Chuyển lại':15,
-  'Chuyển ví':16, 'Trả thẻ':17, 'Vay nợ':18, 'Lãi vay':19,
-  'Lương':23, 'Job ngoài':24, 'Affiliate':25, 'Thưởng':26,
-  'Tiền lãi':27, 'Đầu tư':28, 'Hoàn tiền':29, 'Bán đồ':30
-};
-function spIco(idx, sz){
-  const c = idx % 8, r = Math.floor(idx / 8), s = sz || 26;
-  return `<i class="sp-ico" style="width:${s}px;height:${s}px;background-position:${(c * 100 / 7).toFixed(4)}% ${(r * 100 / 3).toFixed(4)}%" aria-hidden="true"></i>`;
-}
-function catIcon(ten, emoji, sz){ return ten in ICO_IDX ? spIco(ICO_IDX[ten], sz || 26) : esc(emoji || '•'); }
+/* Bộ C · Emoji Apple gốc trên iPhone (0% ảnh AI, có sẵn 🧋 cho Cafe & Ăn vặt) */
+const EMOJI_DEP = { 'Cafe & Ăn vặt':'🧋' };
+function catIcon(ten, emoji){ return esc(EMOJI_DEP[ten] || emoji || '•'); }
 function viIcon(v){
-  if (v && v.the) return spIco(17, 19);
-  const t = String((v && v.ten) || '').toLowerCase();
-  if (t.includes('ngân hàng') || t.includes('bank')) return spIco(20, 19);
-  if (t.includes('tiền mặt')) return spIco(21, 19);
-  return spIco(22, 19);
+  if (v && v.the) return '💳';
+  return esc((v && v.emoji) || '👛');
 }
 const GIU_KHAC_KEY = 'sct_giu_khac_v1';
 function docGiuKhac(){ try { return new Set(JSON.parse(localStorage.getItem(GIU_KHAC_KEY) || '[]')); } catch (e) { return new Set(); } }
