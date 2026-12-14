@@ -162,10 +162,9 @@ button:active{transform:scale(.97);opacity:.85}
 /* Lists & Rows */
 .tx{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:0.5px solid var(--line);cursor:pointer}
 .tx:last-child{border-bottom:0}
-.ic{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;flex:none;background:rgba(255,255,255,.85);border:1px solid rgba(15,23,42,.08);box-shadow:0 2px 8px -2px rgba(15,23,42,.08)}
-:root[data-theme="dark"] .ic{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.16);box-shadow:0 3px 10px -3px rgba(0,0,0,.4)}
-.cats button span{display:flex;align-items:center;justify-content:center;height:28px;font-size:21px;line-height:1}
-.ring-em{display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.ic{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;flex:none;background:none;border:0;box-shadow:none;filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.16))}
+.cats button span{display:flex;align-items:center;justify-content:center;height:28px;font-size:22px;line-height:1}
+.ring-em{display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
 .tx .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;font-weight:500;letter-spacing:-.1px}
 .tag{display:inline-block;font-size:11px;font-weight:500;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--ink2);margin-right:4px}
 .amt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14.5px;letter-spacing:-.2px}
@@ -527,9 +526,9 @@ function stack(parts){
   const tong = parts.reduce((a, p) => a + p.v, 0);
   return `<div class="stack">${tong ? parts.map(p => `<i style="flex:${p.v};background:${p.c}"></i>`).join('') : ''}</div>`;
 }
-function dongLg(p, tong, click){
-  const act = click ? ` style="cursor:pointer" data-act="dmct" data-ten="${esc(p.ten)}"` : '';
-  return `<div class="lg"${act}><span class="dot" style="background:${p.c}"></span><span class="sp">${esc(p.ten)}</span><span class="pc">${tong ? Math.round(p.v * 100 / tong) + '%' : ''}</span><b class="num">${che(ngan(p.v))}</b></div>`;
+function dongLg(p, tong, click, ky){
+  const act = click ? ` style="cursor:pointer" data-act="dmct" data-ten="${esc(p.ten)}"${ky ? ` data-ky="${ky}"` : ''}` : '';
+  return `<div class="lg"${act}><span class="dot" style="background:${p.c}"></span><span class="sp">${esc(p.ten)}</span><span class="pc">${tong ? Math.round(p.v * 100 / tong) + '%' : ''}</span><b class="num">${che(ngan(p.v))}</b>${click ? '<span class="muted" style="font-size:12px">›</span>' : ''}</div>`;
 }
 function loaiCuaDm(){ const m = {}; D.danhMuc.forEach(d => m[d.ten] = d.loai); return m; }
 function kieu(g, ld){
@@ -589,11 +588,7 @@ function viTint(v){
   if (/zalo/.test(t)) return '#38BDF8';
   return '#6366F1';
 }
-function icStyle(mau, laKhac){
-  if (laKhac) return 'background:color-mix(in srgb,var(--warn) 14%,var(--soft));border-color:color-mix(in srgb,var(--warn) 36%,var(--glass-bd))';
-  const c = mau || 'var(--acc)';
-  return `background:color-mix(in srgb,${c} 13%,var(--soft));border-color:color-mix(in srgb,${c} 28%,var(--glass-bd))`;
-}
+function icStyle(){ return ''; }
 /* Bộ C · Emoji Apple gốc trên iPhone (0% ảnh AI, có sẵn 🧋 cho Cafe & Ăn vặt) */
 const EMOJI_DEP = { 'Cafe & Ăn vặt':'🧋' };
 function catIcon(ten, emoji){ return esc(EMOJI_DEP[ten] || emoji || '•'); }
@@ -790,7 +785,7 @@ function veHome(){
   <div class="card">
     <div class="sum"><span>${dmNhan}</span><b class="num">${soDep(vnd(chiDm))}</b></div>
     ${stack(top)}
-    <div style="margin-top:8px">${top.length ? top.map(p => dongLg(p, chiDm)).join('') : '<div class="muted" style="padding:8px 0">Chưa có khoản chi nào</div>'}</div>
+    <div style="margin-top:8px">${top.length ? top.map(p => dongLg(p, chiDm, true, curKy)).join('') : '<div class="muted" style="padding:8px 0">Chưa có khoản chi nào</div>'}</div>
   </div>
   <div class="row" style="margin:22px 4px 8px"><h2 style="margin:0;flex:1">Gần đây</h2><button class="link-btn" data-act="xemtatca">Xem tất cả ›</button></div>
   <div class="card flush">${gan.length ? gan.map(g => dongGd(g, info)).join('') : '<div class="empty">Sổ còn trống, bấm <b>＋</b> hoặc nhắn bot <b>50k cafe</b> nha</div>'}</div>`;
@@ -827,10 +822,10 @@ function phanDsGd(){
     else if (locLoai === 'thu') list = list.filter(g => kieu(g, ld) === 'thu');
     else if (locLoai === 'chuyen') list = list.filter(g => { const k = kieu(g, ld); return k === 'noiBo' || k === 'chuyenRa' || k === 'chuyenVao'; });
     const tl = tong(list);
-    dau = `<div class="card" style="margin-top:12px;padding:12px 14px"><div class="row" style="gap:16px">
-      <div class="sp"><div class="muted">Chi tiêu</div><div class="num" style="font-size:19px;font-weight:700">${soDep(ngan(tl.thucTieu))}</div></div>
-      ${tl.tienRa !== tl.thucTieu ? `<div class="sp"><div class="muted">Tiền ra</div><div class="num" style="font-size:19px;font-weight:700;color:var(--ink3)">${soDep(ngan(tl.tienRa))}</div></div>` : ''}
-      <div class="sp"><div class="muted">Thu</div><div class="num plus" style="font-size:19px;font-weight:700">${soDep(ngan(tl.thucThu))}</div></div>
+    dau = `<div class="card" style="margin-top:10px;padding:9px 14px"><div class="row" style="justify-content:space-between;gap:10px">
+      <div class="row" style="gap:6px"><span class="muted">Chi</span><b class="num" style="font-size:15.5px">${soDep(ngan(tl.thucTieu))}</b></div>
+      ${tl.tienRa !== tl.thucTieu ? `<div class="row" style="gap:6px"><span class="muted">Ra</span><b class="num" style="font-size:15.5px;color:var(--ink3)">${soDep(ngan(tl.tienRa))}</b></div>` : ''}
+      <div class="row" style="gap:6px"><span class="muted">Thu</span><b class="num plus" style="font-size:15.5px">${soDep(ngan(tl.thucThu))}</b></div>
     </div></div>
     <div class="chips" style="margin-top:10px">
       ${[['','Tất cả'],['chi','Chi'],['thu','Thu'],['chuyen','Chuyển']].map(x => `<button class="chip ${locLoai === x[0] ? 'on' : ''}" data-act="locloai" data-v="${x[0]}">${x[1]}</button>`).join('')}
@@ -1158,8 +1153,22 @@ function sheetChonDm(){
       ${dms.map(k => `<button class="${locDm === k ? 'on' : ''}" data-act="loc" data-dm="${esc(k)}"><span>${esc((info[k] || {}).emoji || '•')}</span>${esc(k)}</button>`).join('')}
     </div>`);
 }
-function sheetDmChiTiet(ten){
-  const raw = gds(), all = locVi ? raw.filter(g => g.vi === locVi) : raw, trong = all.filter(g => khoaThang(g.t) === thang);
+function sheetDmChiTiet(ten, ky){
+  const raw = gds(), all = locVi ? raw.filter(g => g.vi === locVi) : raw;
+  let trong, nhanKy = 'T' + Number(thang.slice(5));
+  if (ky === 'ngay') {
+    const k = khoaNgay(Date.now());
+    trong = all.filter(g => khoaNgay(g.t) === k);
+    nhanKy = 'Hôm nay ' + ddmmApp(k);
+  } else if (ky === 'tuan') {
+    const dVn = vn(Date.now()), thuNay = (dVn.getUTCDay() + 6) % 7;
+    const dau = Date.UTC(dVn.getUTCFullYear(), dVn.getUTCMonth(), dVn.getUTCDate() - thuNay);
+    const t0 = new Date(dau).toISOString().slice(0, 10), t1 = new Date(dau + 6 * 864e5).toISOString().slice(0, 10);
+    trong = all.filter(g => { const k = khoaNgay(g.t); return k >= t0 && k <= t1; });
+    nhanKy = 'Tuần ' + ddmmApp(t0) + ' – ' + ddmmApp(t1);
+  } else {
+    trong = all.filter(g => khoaThang(g.t) === thang);
+  }
   const ld = loaiCuaDm(), info = dmInfo(), d = info[ten] || {};
   const ds = trong.filter(g => g.dm === ten && (kieu(g, ld) === 'chi' || kieu(g, ld) === 'hoan')).sort((a, b) => b.t - a.t);
   const tongDm = ds.reduce((a, g) => a + (kieu(g, ld) === 'hoan' ? -g.tien : g.tien), 0);
@@ -1170,11 +1179,11 @@ function sheetDmChiTiet(ten){
     const ngay = dt.toLocaleDateString('vi-VN', { day:'2-digit', month:'2-digit', timeZone:'Asia/Ho_Chi_Minh' });
     const gio = dt.toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit', timeZone:'Asia/Ho_Chi_Minh' });
     return `<div class="tx" data-act="gd" data-id="${esc(g.id)}">
-      <div class="ic">${esc(d.emoji || '•')}</div>
+      <div class="ic">${catIcon(ten, d.emoji)}</div>
       <div class="sp"><div class="t">${esc(tenNgan(g))}</div><div class="muted">${ngay} · ${gio}</div></div>
       <div class="amt ${amtCls(g)}">${che((g.thu ? '+' : '−') + ngan(g.tien))}</div></div>`;
   }).join('') : '<div class="muted" style="padding:12px 0">Không có giao dịch nào</div>';
-  moSheet(`<b style="font-weight:600;font-size:18px">${esc(d.emoji || '•')} ${esc(ten)} · T${Number(thang.slice(5))}</b>
+  moSheet(`<b style="font-weight:600;font-size:18px">${catIcon(ten, d.emoji)} ${esc(ten)} · ${nhanKy}</b>
     <div class="muted" style="margin:4px 0 10px">${che(ngan(tongDm))} · ${pt}% tổng chi · Bấm dòng để sửa</div>
     <div>${rows}</div>`);
 }
@@ -1490,7 +1499,7 @@ document.addEventListener('click', e => {
   else if (a === 'vichon') { viChon = el.dataset.v; rung(); ve(); }
   else if (a === 'vimd') { viMacDinh = el.dataset.v; viChon = viMacDinh; try { localStorage.setItem('vi_macdinh', viMacDinh); } catch (err) {} rung(); ve(); toast('Đã đặt ví mặc định'); }
   else if (a === 'gd') { rung(); sheetGd(el.dataset.id); }
-  else if (a === 'dmct') { rung(); sheetDmChiTiet(el.dataset.ten); }
+  else if (a === 'dmct') { rung(); sheetDmChiTiet(el.dataset.ten, el.dataset.ky); }
   else if (a === 'dong') { if (e.target === el) dongSheet(); }
   else if (a === 'dk') { rung(); sheetDK(el.dataset.id); }
   else if (a === 'dkmoi') { rung(); sheetDK(''); }
