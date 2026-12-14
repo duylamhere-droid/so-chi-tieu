@@ -366,7 +366,7 @@ async function taiLai(epBuoc){
   const hien = setTimeout(() => D && setSync('dang', 'Đang cập nhật…'), 350);
   try {
     await hang;
-    D = await api({ api:'data' });
+    D = await api(epBuoc ? { api:'data', ep:'1' } : { api:'data' });
     apDungMau(); ve();
     if (document.getElementById('sync') && !document.getElementById('sync').hidden) setSync('ok', 'Đã cập nhật · ' + gioPhut(D.capNhat || Date.now()));
   } catch (e) {
