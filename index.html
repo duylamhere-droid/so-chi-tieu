@@ -89,7 +89,7 @@ button:active{transform:scale(.97);opacity:.85}
 /* Apple Wallet Horizontal Strip */
 .wstrip{display:flex;gap:9px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .wstrip::-webkit-scrollbar{display:none}
-.wcard{flex:none;min-width:124px;padding:11px 13px;border-radius:18px;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-bd);box-shadow:var(--sh);text-align:left;transition:transform .12s,border-color .15s}
+.wcard{flex:1 0 auto;min-width:104px;padding:11px 12px;border-radius:18px;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-bd);box-shadow:var(--sh);text-align:left;transition:transform .12s,border-color .15s}
 .wcard.on{border-color:var(--acc);box-shadow:0 0 0 1.5px var(--acc),var(--sh)}
 .wcard.debt{border-color:color-mix(in srgb,var(--up) 35%,var(--glass-bd))}
 .wcard .wt{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
@@ -744,7 +744,7 @@ function veHome(){
   const homNay = vn(Date.now()).getUTCDate();
   const chiTruoc = tong(all.filter(g => khoaThang(g.t) === truoc && (thang !== ht || vn(g.t).getUTCDate() <= homNay))).thucTieu;
   const pt = chiTruoc ? Math.round((chi - chiTruoc) * 100 / chiTruoc) : null;
-  const viThuong = D.vi.filter(v => !v.the), noThe = D.vi.filter(v => v.the).reduce((a, v) => a + Math.max(0, -v.soDu), 0);
+  const viThuong = D.vi.filter(v => !v.the);
   const tongDu = viThuong.reduce((a, v) => a + v.soDu, 0);
   const curVi = viThuong.find(v => v.ten === viChon) || viThuong.find(v => v.ten === viMacDinh) || viThuong[0] || { ten:'', emoji:'', soDu:tongDu };
   const viConLai = viThuong.filter(v => v.ten !== curVi.ten);
@@ -773,7 +773,7 @@ function veHome(){
       <div class="hero-ring-txt"><b class="num" style="font-size:15px">${p}%</b></div></div><small>ngân sách</small></div>`;
   })() : heroSpark(raw, '');
   const viCards = `<div class="row" style="margin:18px 4px 8px"><h2 style="margin:0;flex:1">Ví & Thẻ</h2>${locVi ? `<button class="link-btn" data-act="locvi" data-v="">Xem tất cả</button>` : ''}</div>
-    <div class="wstrip">${viThuong.map(v => `<button class="wcard ${locVi === v.ten ? 'on' : ''}" data-act="locvi" data-v="${locVi === v.ten ? '' : esc(v.ten)}"><div class="wt">${viIcon(v)} ${esc(v.ten)}</div><div class="wv num">${che(ngan(v.soDu))}</div></button>`).join('')}${noThe ? `<button class="wcard debt" data-act="tab" data-t="ts"><div class="wt">${viIcon({ the:true })} Nợ thẻ</div><div class="wv num">−${che(ngan(noThe))}</div></button>` : ''}</div>`;
+    <div class="wstrip">${viThuong.map(v => `<button class="wcard ${locVi === v.ten ? 'on' : ''}" data-act="locvi" data-v="${locVi === v.ten ? '' : esc(v.ten)}"><div class="wt">${viIcon(v)} ${esc(v.ten)}</div><div class="wv num">${che(ngan(v.soDu))}</div></button>`).join('')}${(D.the || []).map(t => `<button class="wcard${t.hanMuc ? '' : ' debt'}" data-act="tab" data-t="ts"><div class="wt">${viIcon({ the:true })} ${esc(t.ten)}</div><div class="wv num">${t.hanMuc ? `${che(ngan(t.hanMuc - t.duNo))}<small class="muted"> / ${che(ngan(t.hanMuc))}</small>` : '−' + che(ngan(t.duNo))}</div></button>`).join('')}</div>`;
   const soChinh = locVi ? (D.vi.find(v => v.ten === locVi) || { soDu:tongDu }).soDu : tongDu;
   return `<div class="top">
     <div><div class="hello">${chao}</div><h1>Tổng quan</h1></div>
@@ -1217,17 +1217,28 @@ function boSheet(){
   goc.addEventListener('touchend', tha); goc.addEventListener('touchcancel', tha);
   // Bàn phím iPhone che đáy màn hình: đẩy bảng lên đúng phần bị che để nút Lưu không khuất
   // Telegram có máy tự thu khung app lên trên bàn phím: đo đáy thật của lớp nền, đo lại khi khung đổi cỡ, kẻo trừ bàn phím hai lần
+  // iPhone còn báo vv.height cũ tới khi người dùng vuốt: phần khung đã tự co (so với lúc chưa có bàn phím) thì không trừ nữa
   const vv = window.visualViewport;
+  const dayKhung = () => { const nen = goc.querySelector('.sheet-bg'); return nen ? nen.getBoundingClientRect().bottom : innerHeight; };
+  const laO = o => !!(o && o.matches && o.matches('input'));
+  let dayDu = innerHeight, hen = [];
   const neBanPhim = () => {
-    const nen = goc.querySelector('.sheet-bg');
-    const day = nen ? nen.getBoundingClientRect().bottom : innerHeight;
-    goc.style.setProperty('--kb', (vv.scale > 1.01 ? 0 : Math.max(0, Math.round(day - vv.offsetTop - vv.height))) + 'px');
+    const day = dayKhung();
+    if (!laO(document.activeElement)) dayDu = day;
+    const che = day - vv.offsetTop - vv.height - Math.max(0, dayDu - day);
+    goc.style.setProperty('--kb', (vv.scale > 1.01 ? 0 : Math.max(0, Math.round(che))) + 'px');
     const o = document.activeElement, bang = o && o.closest && o.closest('.sheet');
-    if (!bang || !o.matches('input')) return;
+    if (!bang || !laO(o)) return;
     const b = bang.getBoundingClientRect(), r = o.getBoundingClientRect();
     if (r.top < b.top || r.bottom > b.bottom - 80) bang.scrollTop += r.top - b.top - bang.clientHeight / 3; // 80 = nút Lưu ghim đáy
   };
-  if (vv) { vv.addEventListener('resize', neBanPhim); vv.addEventListener('scroll', neBanPhim); window.addEventListener('resize', neBanPhim); }
+  // Bàn phím trượt ~0,3 giây và sự kiện có thể tới trước khi khung đổi xong: đo lại vài nhịp sau
+  const doLai = () => { neBanPhim(); hen.forEach(clearTimeout); hen = [120, 350, 700].map(t => setTimeout(neBanPhim, t)); };
+  if (vv) {
+    vv.addEventListener('resize', doLai); vv.addEventListener('scroll', neBanPhim); window.addEventListener('resize', doLai);
+    goc.addEventListener('focusin', e => { if (laO(e.target) && !laO(e.relatedTarget)) dayDu = Math.max(dayDu, dayKhung()); doLai(); });
+    goc.addEventListener('focusout', doLai);
+  }
 })();
 function selVi(id, ds, chon){ return `<select id="${id}">${ds.map(v => `<option ${v.ten === chon ? 'selected' : ''}>${esc(v.ten)}</option>`).join('')}</select>`; }
 function chonVi(id, chon){ return selVi(id, D.vi.filter(v => !v.the), chon); }
