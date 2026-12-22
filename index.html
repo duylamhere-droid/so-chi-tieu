@@ -266,8 +266,8 @@ select{font:inherit;border:0;background:var(--fill);border-radius:10px;padding:6
 /* Đang ẩn số: ô tiền trong bảng cũng che, chạm vào mới hiện để sửa */
 :root[data-an="1"] #gsTien:not(:focus),:root[data-an="1"] #sdTien:not(:focus),:root[data-an="1"] #nsTien:not(:focus),:root[data-an="1"] #dkTien:not(:focus),:root[data-an="1"] #ttTien:not(:focus),:root[data-an="1"] #thHm:not(:focus),:root[data-an="1"] #nxTien:not(:focus),:root[data-an="1"] #tkGoc:not(:focus){-webkit-text-security:disc}
 /* Bottom Sheet Modal */
-.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.44);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding-bottom:var(--kb,0px);animation:fadeIn .14s ease}
-.sheet{position:relative;z-index:1;background:var(--card-solid);border-radius:26px 26px 0 0;width:100%;max-width:560px;max-height:calc(88vh - var(--kb,0px));overflow:auto;overscroll-behavior:contain;padding:10px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:var(--sh-lg);animation:slideUp .18s cubic-bezier(.2,.8,.2,1)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.44);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding-bottom:var(--kb,0px);transition:padding-bottom .18s ease-out;animation:fadeIn .14s ease}
+.sheet{position:relative;z-index:1;background:var(--card-solid);border-radius:26px 26px 0 0;width:100%;max-width:560px;max-height:calc(88vh - var(--kb,0px));overflow:auto;overscroll-behavior:contain;padding:10px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:var(--sh-lg);transition:max-height .18s ease-out;animation:slideUp .18s cubic-bezier(.2,.8,.2,1)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes slideUp{from{transform:translateY(28px)}to{transform:none}}
 .grab{width:36px;height:4.5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
@@ -1169,7 +1169,7 @@ function veCaiDat(){
 
 /* ---------- Bảng trượt (Sheets) ---------- */
 function moSheet(html){ document.getElementById('sheet').innerHTML = `<div class="sheet-bg" data-act="dong"><div class="sheet"><div class="grab"></div>${html}</div></div>`; dongBoTelegram(); }
-function dongSheet(){ document.getElementById('sheet').innerHTML = ''; dongBoTelegram(); }
+function dongSheet(){ const s = document.getElementById('sheet'); s.innerHTML = ''; s.style.setProperty('--kb', '0px'); dongBoTelegram(); }
 /* Bảng đang mở: nút Back đóng bảng và vuốt xuống không thu cả app Telegram */
 function dongBoTelegram(){
   const mo = !!document.querySelector('.sheet-bg');
@@ -1221,23 +1221,40 @@ function boSheet(){
   const vv = window.visualViewport;
   const dayKhung = () => { const nen = goc.querySelector('.sheet-bg'); return nen ? nen.getBoundingClientRect().bottom : innerHeight; };
   const laO = o => !!(o && o.matches && o.matches('input'));
-  let dayDu = innerHeight, hen = [];
-  const neBanPhim = () => {
-    const day = dayKhung();
-    if (!laO(document.activeElement)) dayDu = day;
-    const che = day - vv.offsetTop - vv.height - Math.max(0, dayDu - day);
-    goc.style.setProperty('--kb', (vv.scale > 1.01 ? 0 : Math.max(0, Math.round(che))) + 'px');
+  let dayDu = innerHeight, hen = 0, henCuon = 0, daCuon = null, khoaCuon = '';
+  const cuonO = (day, kb) => {
     const o = document.activeElement, bang = o && o.closest && o.closest('.sheet');
     if (!bang || !laO(o)) return;
+    const khoa = Math.round(day) + ':' + kb;
+    if (daCuon === o && khoaCuon === khoa) return;
     const b = bang.getBoundingClientRect(), r = o.getBoundingClientRect();
     if (r.top < b.top || r.bottom > b.bottom - 80) bang.scrollTop += r.top - b.top - bang.clientHeight / 3; // 80 = nút Lưu ghim đáy
+    daCuon = o; khoaCuon = khoa;
   };
-  // Bàn phím trượt ~0,3 giây và sự kiện có thể tới trước khi khung đổi xong: đo lại vài nhịp sau
-  const doLai = () => { neBanPhim(); hen.forEach(clearTimeout); hen = [120, 350, 700].map(t => setTimeout(neBanPhim, t)); };
+  const neBanPhim = () => {
+    const day = dayKhung();
+    if (!laO(document.activeElement)) { dayDu = day; daCuon = null; khoaCuon = ''; }
+    const che = day - vv.offsetTop - vv.height - Math.max(0, dayDu - day);
+    const kb = vv.scale > 1.01 ? 0 : Math.max(0, Math.round(che));
+    const kbCu = parseInt(goc.style.getPropertyValue('--kb'), 10) || 0;
+    const doi = kb !== kbCu;
+    if (doi) goc.style.setProperty('--kb', kb + 'px');
+    clearTimeout(henCuon);
+    if (doi) henCuon = setTimeout(() => cuonO(day, kb), 200); // chờ transition 0,18s xong mới đo vị trí ô
+    else cuonO(day, kb);
+  };
+  // Chờ số đo ổn định (bàn phím iOS trượt + Telegram co khung) mới áp --kb 1 lần, tránh nhảy rồi giật lại
+  const doLai = () => { clearTimeout(hen); hen = setTimeout(neBanPhim, 220); };
   if (vv) {
-    vv.addEventListener('resize', doLai); vv.addEventListener('scroll', neBanPhim); window.addEventListener('resize', doLai);
-    goc.addEventListener('focusin', e => { if (laO(e.target) && !laO(e.relatedTarget)) dayDu = Math.max(dayDu, dayKhung()); doLai(); });
-    goc.addEventListener('focusout', doLai);
+    vv.addEventListener('resize', doLai); vv.addEventListener('scroll', doLai); window.addEventListener('resize', doLai);
+    goc.addEventListener('focusin', e => {
+      if (laO(e.target)) {
+        if (!laO(e.relatedTarget)) dayDu = Math.max(dayDu, dayKhung());
+        daCuon = null; khoaCuon = '';
+      }
+      doLai();
+    });
+    goc.addEventListener('focusout', e => { if (laO(e.relatedTarget)) return; doLai(); });
   }
 })();
 function selVi(id, ds, chon){ return `<select id="${id}">${ds.map(v => `<option ${v.ten === chon ? 'selected' : ''}>${esc(v.ten)}</option>`).join('')}</select>`; }
