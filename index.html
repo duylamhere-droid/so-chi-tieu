@@ -1216,8 +1216,18 @@ function boSheet(){
   };
   goc.addEventListener('touchend', tha); goc.addEventListener('touchcancel', tha);
   // Bàn phím iPhone che đáy màn hình: đẩy bảng lên đúng phần bị che để nút Lưu không khuất
+  // Telegram có máy tự thu khung app lên trên bàn phím: đo đáy thật của lớp nền, đo lại khi khung đổi cỡ, kẻo trừ bàn phím hai lần
   const vv = window.visualViewport;
-  if (vv) vv.addEventListener('resize', () => goc.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - vv.height * vv.scale)) + 'px'));
+  const neBanPhim = () => {
+    const nen = goc.querySelector('.sheet-bg');
+    const day = nen ? nen.getBoundingClientRect().bottom : innerHeight;
+    goc.style.setProperty('--kb', (vv.scale > 1.01 ? 0 : Math.max(0, Math.round(day - vv.offsetTop - vv.height))) + 'px');
+    const o = document.activeElement, bang = o && o.closest && o.closest('.sheet');
+    if (!bang || !o.matches('input')) return;
+    const b = bang.getBoundingClientRect(), r = o.getBoundingClientRect();
+    if (r.top < b.top || r.bottom > b.bottom - 80) bang.scrollTop += r.top - b.top - bang.clientHeight / 3; // 80 = nút Lưu ghim đáy
+  };
+  if (vv) { vv.addEventListener('resize', neBanPhim); vv.addEventListener('scroll', neBanPhim); window.addEventListener('resize', neBanPhim); }
 })();
 function selVi(id, ds, chon){ return `<select id="${id}">${ds.map(v => `<option ${v.ten === chon ? 'selected' : ''}>${esc(v.ten)}</option>`).join('')}</select>`; }
 function chonVi(id, chon){ return selVi(id, D.vi.filter(v => !v.the), chon); }
