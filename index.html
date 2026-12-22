@@ -490,6 +490,8 @@ async function goi(params, okMsg){
     catch (e) { toast('⚠️ ' + e.message); }
     return;
   }
+  // Mã riêng cho mỗi thao tác; bấm "Thử lại" gửi lại đúng mã này nên máy chủ không ghi 2 lần
+  if (!params.yc) params.yc = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   if (!choTam.length) D_goc = JSON.stringify(D);
   const op = { params };
   choTam.push(op);
@@ -1198,7 +1200,7 @@ function sheetDmChiTiet(ten, ky){
 function quyen(g){
   const ng = String(g.nguon);
   if (ng.startsWith('TK·') || ng.startsWith('ĐT·')) return { tien:false, vi:false, dm:false, lyDo:'Khoản của sổ tiết kiệm, đầu tư: sửa ở tab Tài sản' };
-  const khoa = ng.startsWith('Nợ·') || (loaiCuaDm()[g.dm] === 'NoiBo' && g.dm !== 'Chuyển ví') || g.dm === 'Vay nợ';
+  const khoa = ng.startsWith('Nợ·') || (loaiCuaDm()[g.dm] === 'NoiBo' && g.dm !== 'Chuyển ví') || g.dm === 'Vay nợ' || (g.dm === 'Chuyển ví' && g.thu);
   return { tien:true, vi:true, dm:!khoa, lyDo:khoa ? 'Danh mục “' + g.dm + '” do hệ thống quản lý' : '' };
 }
 /* Sắp xếp danh mục theo tần suất sử dụng thực tế (hay xài đẩy lên trên; Khác/Chuyển lại ở cuối) */
