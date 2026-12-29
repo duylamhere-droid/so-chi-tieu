@@ -53,11 +53,13 @@ button:active{transform:scale(.97);opacity:.85}
 .top{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 4px}
 .hello{font-size:13px;font-weight:500;color:var(--ink3);letter-spacing:-.1px}
 
-/* Apple Liquid Glass Surfaces */
-.card{background:var(--card);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border-radius:var(--r);padding:15px 16px;box-shadow:var(--sh);border:1px solid var(--glass-bd)}
+/* Surface Hierarchy: Hero/Dock/Sheet dùng Liquid Glass, Card dữ liệu nhẹ hơn để tách tầng rõ */
+.card{background:var(--card-solid);border-radius:var(--r);padding:15px 16px;box-shadow:0 4px 18px -10px rgba(15,23,42,.10),inset 0 1px 0 rgba(255,255,255,.75);border:1px solid var(--line)}
+:root[data-theme="dark"] .card{background:rgba(255,255,255,.055);box-shadow:0 6px 20px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.10);border-color:rgba(255,255,255,.10)}
 .card.flush{padding:2px 16px}
-.hero{position:relative;border-radius:28px;padding:18px 18px 16px;color:var(--ink);--htint:var(--acc);background:linear-gradient(145deg,rgba(255,255,255,.86) 0%,color-mix(in srgb,var(--htint) 12%,#FFFFFF) 58%,rgba(224,242,254,.72) 100%);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--glass-bd);box-shadow:var(--sh);overflow:hidden;transition:background .35s ease,box-shadow .35s ease}
-:root[data-theme="dark"] .hero{color:#F8FAFC;background:linear-gradient(145deg,color-mix(in srgb,var(--htint) 24%,rgba(16,22,34,.82)) 0%,rgba(10,14,24,.78) 56%,rgba(14,165,233,.14) 100%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 20px 42px -14px rgba(0,0,0,.72)}
+.hero{position:relative;border-radius:28px;padding:18px 18px 16px;color:var(--ink);--htint:var(--acc);background:linear-gradient(145deg,rgba(255,255,255,.90) 0%,color-mix(in srgb,var(--htint) 14%,#FFFFFF) 58%,color-mix(in srgb,var(--htint) 8%,#E0F2FE) 100%);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--glass-bd);box-shadow:0 14px 34px -14px color-mix(in srgb,var(--htint) 28%,rgba(15,23,42,.16)),var(--spec);overflow:hidden;transition:background .35s ease,box-shadow .35s ease}
+:root[data-theme="dark"] .hero{color:#F8FAFC;background:linear-gradient(145deg,color-mix(in srgb,var(--htint) 28%,rgba(16,22,34,.86)) 0%,rgba(10,14,24,.82) 56%,color-mix(in srgb,var(--htint) 14%,rgba(14,165,233,.14)) 100%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 20px 42px -14px rgba(0,0,0,.72)}
+.hero.st-ok{--htint:var(--down)}.hero.st-warn{--htint:var(--warn)}.hero.st-over{--htint:var(--up)}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 86% 12%,color-mix(in srgb,var(--htint) 28%,transparent) 0%,transparent 58%);pointer-events:none}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.12) 0%,transparent 40%);pointer-events:none}
 .hero > *{position:relative;z-index:1}
@@ -165,14 +167,15 @@ button:active{transform:scale(.97);opacity:.85}
 .link-btn{position:relative;font-size:13px;font-weight:600;color:var(--act)}
 
 /* Lists & Rows */
-.tx{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:0.5px solid var(--line);cursor:pointer}
+.tx{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:0.5px solid var(--line);cursor:pointer;transition:transform .14s cubic-bezier(.22,1,.36,1)}
+.tx:active{transform:scale(.988)}
 .tx:last-child{border-bottom:0}
-.ic{width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;flex:none;background:none;border:0;box-shadow:none;filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.16))}
+.ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;flex:none;background:var(--fill);border:0.5px solid var(--line)}
 .cats button span{display:flex;align-items:center;justify-content:center;height:28px;font-size:22px;line-height:1}
 .ring-em{display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1}
-.tx .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;font-weight:500;letter-spacing:-.1px}
+.tx .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;font-weight:600;letter-spacing:-.1px}
 .tag{display:inline-block;font-size:11px;font-weight:500;padding:1px 6px;border-radius:5px;background:var(--fill);color:var(--ink2);margin-right:4px}
-.amt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14.5px;letter-spacing:-.2px}
+.amt{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14.5px;letter-spacing:-.2px}
 .plus{color:var(--down)}.chuyen{color:var(--ink3)}
 .day{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink3);margin:16px 4px 6px}
 .set{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:12px 0;border-bottom:0.5px solid var(--line);font-size:14.5px}
@@ -200,20 +203,27 @@ button:active{transform:scale(.97);opacity:.85}
 .prog.warn i{background:var(--warn)}
 .prog.over i{background:var(--danger)}
 .bars{display:flex;align-items:flex-end;gap:3px;height:104px}
-.bars div{flex:1;border-radius:3px;background:var(--fill);min-height:2px;cursor:pointer;transition:opacity .12s}
-.bars div.v{background:color-mix(in srgb,var(--acc) 36%,var(--card))}
+.bars div{flex:1;border-radius:3px;background:var(--fill);min-height:2px;cursor:pointer;transform-origin:bottom;animation:barRise .36s cubic-bezier(.22,1,.36,1) both;transition:opacity .12s,transform .14s}
+.bars div.v{background:color-mix(in srgb,var(--acc) 36%,var(--card-solid))}
 .bars div.hi,.bars div.on{background:var(--acc)}
 .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-top:6px}
 .mbars{display:flex;align-items:flex-end;gap:10px;height:132px;padding-top:16px}
-.mbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;cursor:pointer}
-.mbar b.chi{color:var(--up)}
+.mbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;cursor:pointer;transition:opacity .16s}
+.mbar b.chi{color:var(--warn)}
+.mbar.on b.chi,.mbar.cur b.chi{color:var(--up)}
 .mbar.on span{color:var(--ink);font-weight:700}
 .mbar-cols{display:flex;align-items:flex-end;justify-content:center;gap:3px;width:100%;flex:1}
-.mbar-cols i{display:block;width:44%;max-width:16px;border-radius:4px 4px 2px 2px;min-height:3px}
-.mbar-cols i.thu{background:color-mix(in srgb,var(--down) 75%,var(--card))}
-.mbar-cols i.chi{background:color-mix(in srgb,var(--up) 68%,var(--card))}
-.mbar.cur .mbar-cols i.chi{background:var(--up)}
-.mbar.cur .mbar-cols i.thu{background:var(--down)}
+.mbar-cols i{display:block;width:44%;max-width:16px;border-radius:4px 4px 2px 2px;min-height:3px;transform-origin:bottom;animation:barRise .4s cubic-bezier(.22,1,.36,1) both}
+.mbar-cols i.thu{background:color-mix(in srgb,var(--down) 75%,var(--card-solid))}
+.mbar-cols i.chi{background:color-mix(in srgb,#F59E0B 68%,var(--card-solid))}
+.mbar.cur .mbar-cols i.chi,.mbar.on .mbar-cols i.chi{background:var(--up)}
+.mbar.cur .mbar-cols i.thu,.mbar.on .mbar-cols i.thu{background:var(--down)}
+.ring-draw{stroke-dashoffset:0;animation:ringDraw .55s cubic-bezier(.22,1,.36,1) both}
+.review-done{display:flex;align-items:center;gap:10px;padding:12px 15px;border-radius:18px;background:color-mix(in srgb,var(--down) 12%,var(--card-solid));border:1px solid color-mix(in srgb,var(--down) 28%,transparent);color:var(--down);font-size:13.5px;font-weight:600;animation:popIn .26s cubic-bezier(.22,1,.36,1)}
+@keyframes ringDraw{from{stroke-dashoffset:170}}
+@keyframes barRise{from{transform:scaleY(.08)}}
+@keyframes popIn{from{transform:scale(.96)}}
+@media(prefers-reduced-motion:reduce){.bars div,.mbar-cols i,.ring-draw,.review-done{animation:none!important}}
 .mbar b{font-size:10.5px;font-weight:600;color:var(--ink2)}
 .mbar span{font-size:11px;color:var(--ink3)}
 .mbar.cur span{color:var(--ink);font-weight:600}
@@ -315,7 +325,7 @@ let D = null;
 let tab = 'home';
 let thang = khoaThang(Date.now());
 let subGd = 'ds', subKh = 'dk', subTs = 'tonghop', timQ = '', locLoai = '';
-let locDm = '', locVi = '', kyDm = 'ngay', bdNgayChon = -1, bdThangChon = -1;
+let locDm = '', locVi = '', kyDm = 'ngay', bdNgayChon = -1, bdThangChon = -1, bdDmChon = '', vuaXepXong = false;
 let viMacDinh = (() => { try { return localStorage.getItem('vi_macdinh') || ''; } catch (e) {} return ''; })();
 let anSo = (() => { try { return localStorage.getItem('an_so') === '1'; } catch (e) {} return false; })();
 let viChon = viMacDinh;
@@ -546,16 +556,24 @@ let hang = Promise.resolve();
 function donut(parts, size, click){
   const tong = parts.reduce((a, p) => a + p.v, 0);
   const r = 15.9155, C = 100;
+  const chon = click && bdDmChon ? parts.find(p => p.ten === bdDmChon) : null;
   let off = 25, s = `<circle cx="21" cy="21" r="${r}" fill="none" stroke="var(--soft)" stroke-width="3.6"/>`;
   parts.forEach(p => {
     const len = p.v / tong * C, l = Math.max(len - 0.8, 0.01);
-    const act = click ? ` style="cursor:pointer" data-act="dmct" data-ten="${esc(p.ten)}"` : '';
-    s += `<circle cx="21" cy="21" r="${r}" fill="none" stroke="${p.c}" stroke-width="3.6" stroke-dasharray="${l} ${C - l}" stroke-dashoffset="${off}"${act}/>`;
+    const laChon = chon && chon.ten === p.ten;
+    const op = chon && !laChon ? ' opacity=".35"' : '';
+    const sw = laChon ? '4.8' : '3.6';
+    const act = click ? ` style="cursor:pointer;transition:stroke-width .18s,opacity .18s" data-act="bdchon" data-ten="${esc(p.ten)}"` : '';
+    s += `<circle cx="21" cy="21" r="${r}" fill="none" stroke="${p.c}" stroke-width="${sw}" stroke-dasharray="${l} ${C - l}" stroke-dashoffset="${off}"${op}${act}/>`;
     off -= len;
   });
+  const nhan = chon ? esc(chon.ten.slice(0, 14).toUpperCase()) : 'ĐÃ CHI';
+  const so = chon ? che(ngan(chon.v)) : che(ngan(tong));
+  const pt = chon && tong ? Math.round(chon.v * 100 / tong) + '%' : '';
   return `<svg width="${size}" height="${size}" viewBox="0 0 42 42" role="img" aria-label="Biểu đồ tròn">${s}
-    <text x="21" y="19" text-anchor="middle" font-size="2.8" font-weight="600" fill="var(--ink3)" letter-spacing=".3">ĐÃ CHI</text>
-    <text x="21" y="25.5" text-anchor="middle" font-size="5.2" font-weight="700" fill="var(--ink)">${che(ngan(tong))}</text></svg>`;
+    <text x="21" y="${pt ? '17.2' : '19'}" text-anchor="middle" font-size="2.6" font-weight="600" fill="var(--ink3)" letter-spacing=".2">${nhan}</text>
+    <text x="21" y="${pt ? '23.8' : '25.5'}" text-anchor="middle" font-size="5.0" font-weight="700" fill="var(--ink)">${so}</text>
+    ${pt ? `<text x="21" y="28.2" text-anchor="middle" font-size="2.7" font-weight="600" fill="${chon.c}">${pt}</text>` : ''}</svg>`;
 }
 function stack(parts){
   const tong = parts.reduce((a, p) => a + p.v, 0);
@@ -625,7 +643,11 @@ function viTint(v){
   if (/zalo/.test(t)) return '#38BDF8';
   return '#6366F1';
 }
-function icStyle(){ return ''; }
+function icStyle(mau, laKhac){
+  if (laKhac) return 'background:color-mix(in srgb,var(--warn) 14%,var(--card-solid));border-color:color-mix(in srgb,var(--warn) 24%,transparent)';
+  if (!mau) return '';
+  return `background:color-mix(in srgb,${mau} 14%,var(--card-solid));border-color:color-mix(in srgb,${mau} 22%,transparent)`;
+}
 /* Bộ C · Emoji Apple gốc trên iPhone (0% ảnh AI, có sẵn 🧋 cho Cafe & Ăn vặt) */
 const EMOJI_DEP = { 'Cafe & Ăn vặt':'🧋' };
 function catIcon(ten, emoji){ return esc((!emoji || emoji === '☕') && EMOJI_DEP[ten] || emoji || '•'); }
@@ -668,7 +690,7 @@ function goiYDm(g, all){
 function veCanXepLoai(all, info){
   const boQua = docGiuKhac();
   const chua = all.filter(g => (g.dm === KHAC.Chi || g.dm === KHAC.Thu) && g.nguon !== 'Đối soát' && !boQua.has(g.id)).sort((a, b) => b.t - a.t);
-  if (!chua.length) return '';
+  if (!chua.length) return vuaXepXong ? `<div class="review-done" style="margin-top:14px"><span>✨</span><span>Đã xếp loại gọn hết các khoản rồi!</span></div>` : '';
   const g = chua[0], d = info[g.dm] || {};
   const goiY = goiYDm(g, all);
   return `<h2>Cần xếp loại</h2>
@@ -698,10 +720,14 @@ function heroSpark(all, viTen){
   const max = Math.max(...vals, 1), W = 72, H = 28;
   const pts = vals.map((v, i) => [(i / 6) * (W - 6) + 3, H - 4 - (v / max) * (H - 8)]);
   const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const area = d + ` L${pts[pts.length - 1][0].toFixed(1)},${H - 2} L${pts[0][0].toFixed(1)},${H - 2} Z`;
   const last = pts[pts.length - 1];
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="flex:none;opacity:.88" aria-hidden="true">
-    <path d="${d}" fill="none" stroke="rgba(255,255,255,.72)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.6" fill="#fff"/></svg>`;
+  const mau = vals[6] > vals[5] * 1.5 && vals[6] > 0 ? 'var(--up)' : 'var(--acc)';
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="flex:none;opacity:.92" aria-hidden="true">
+    <defs><linearGradient id="spG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${mau}" stop-opacity=".28"/><stop offset="100%" stop-color="${mau}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#spG)"/>
+    <path d="${d}" fill="none" stroke="${mau}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.8" fill="${mau}"/></svg>`;
 }
 
 function paceChartHtml(trong, ns){
@@ -746,7 +772,7 @@ function budgetRingHtml(x){
   return `<button class="ring-it" data-act="nsdat" data-ten="${esc(x.ten)}">
     <div class="ring-box">
       <svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="${r}" fill="none" stroke="var(--fill)" stroke-width="3.6"/>
-        <circle cx="27" cy="27" r="${r}" fill="none" stroke="${mau}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}"/></svg>
+        <circle class="ring-draw" cx="27" cy="27" r="${r}" fill="none" stroke="${mau}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}"/></svg>
       <span class="ring-em" style="color:${mau}">${catIcon(x.ten, x.emoji, 20)}</span>
     </div>
     <div class="ring-lbl">${esc(x.ten)}</div>
@@ -787,24 +813,25 @@ function veHome(){
     const m = p > 100 ? 'var(--up)' : p >= 80 ? 'var(--warn)' : 'var(--down)';
     return `<div class="hero-ring-wrap" data-act="ns"><div class="hero-ring">
       <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--fill)" stroke-width="5.5"/>
-        <circle cx="32" cy="32" r="${r}" fill="none" stroke="${m}" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}"/></svg>
+        <circle class="ring-draw" cx="32" cy="32" r="${r}" fill="none" stroke="${m}" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}"/></svg>
       <div class="hero-ring-txt"><b class="num" style="font-size:15px">${p}%</b></div></div><small>ngân sách</small></div>`;
   })() : heroSpark(raw, '');
   const viCards = `<div class="row" style="margin:18px 4px 8px"><h2 style="margin:0;flex:1">Ví & Thẻ</h2>${locVi ? `<button class="link-btn" data-act="locvi" data-v="">Xem tất cả</button>` : ''}</div>
     <div class="wstrip">${viThuong.map(v => `<button class="wcard ${locVi === v.ten ? 'on' : ''}" data-act="locvi" data-v="${locVi === v.ten ? '' : esc(v.ten)}"><div class="wt">${viIcon(v)} ${esc(v.ten)}</div><div class="wv num">${che(ngan(v.soDu))}</div></button>`).join('')}${(D.the || []).map(t => `<button class="wcard${t.hanMuc ? '' : ' debt'}" data-act="tab" data-t="ts"><div class="wt">${viIcon({ the:true })} ${esc(t.ten)}</div><div class="wv num">${t.hanMuc ? `${che(ngan(t.hanMuc - t.duNo))}<small class="muted"> / ${che(ngan(t.hanMuc))}</small>` : '−' + che(ngan(t.duNo))}</div></button>`).join('')}</div>`;
   const viHero = (locVi && D.vi.find(v => v.ten === locVi)) || curVi;
   const soChinh = locVi ? (D.vi.find(v => v.ten === locVi) || { soDu:tongDu }).soDu : tongDu;
+  const heroCls = ns.ns ? (ns.da > ns.ns ? ' st-over' : ns.da >= ns.ns * 0.8 ? ' st-warn' : ' st-ok') : '';
   return `<div class="top">
     <div><div class="hello">${chao}</div><h1>Tổng quan</h1></div>
     <div class="row" style="gap:8px">${oThang()}<button class="gear" data-act="tab" data-t="cd" aria-label="Tùy chỉnh">${ICON.cd}</button></div>
   </div>
-  <div class="hero" style="margin-top:14px;--htint:${viTint(viHero)}">
+  <div class="hero${heroCls}" style="margin-top:14px${heroCls ? '' : ';--htint:' + viTint(viHero)}">
     <div class="hero-top">
       <span class="hero-lb">${(locVi ? 'Số dư ' + esc(locVi) : thang === ht ? 'Số tiền còn lại' : 'Số dư') + (thang === ht ? '' : ' hôm nay')}</span>
       <button class="eye-btn" data-act="anso" aria-label="${anSo ? 'Hiện số tiền' : 'Ẩn số tiền'}">${anSo ? ICON.eyeOff : ICON.eye}</button>
     </div>
     <div class="hero-mid">
-      <div class="hero-amt num" style="margin:0${!anSo && vnd(soChinh).length > 12 ? ';font-size:26px;letter-spacing:-.8px' : ''}">${soDep(vnd(soChinh))}</div>
+      <div class="hero-amt num" data-val="${Math.round(soChinh)}" style="margin:0${!anSo && vnd(soChinh).length > 12 ? ';font-size:26px;letter-spacing:-.8px' : ''}">${soDep(vnd(soChinh))}</div>
       ${heroRight}
     </div>
     ${heroNganSach(ns, chi, thu, thang === ht, soChinh)}
@@ -1628,6 +1655,20 @@ const ICON = {
   swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>',
 };
 
+function chayCountUp(root){
+  if (anSo || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const el = root.querySelector('.hero-amt[data-val]');
+  if (!el) return;
+  const dich = Number(el.dataset.val);
+  if (!isFinite(dich) || dich === 0) return;
+  const tu = Math.round(dich * 0.88), t0 = performance.now(), dur = 300;
+  const buoc = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.innerHTML = soDep(vnd(tu + (dich - tu) * e));
+    if (p < 1) requestAnimationFrame(buoc);
+  };
+  requestAnimationFrame(buoc);
+}
 function ve(){
   if (tab === 'bd') { tab = 'gd'; subGd = 'bd'; } else if (tab === 'dk' || tab === 'ns') { subKh = tab; tab = 'kh'; }
   const v = { home:veHome, gd:veGd, kh:veKeHoach, ts:veTaiSan, cd:veCaiDat }[tab] || veHome;
@@ -1636,7 +1677,9 @@ function ve(){
   const app = document.getElementById('app'), man = [tab, subGd, subKh, subTs].join(), dai = '.wstrip,.rings,.chips';
   const o = document.activeElement, tro = o && o.id === 'tim' ? o.selectionStart : -1;
   const cuon = ve.man === man ? [...app.querySelectorAll(dai)].map(x => x.scrollLeft) : [];
+  const moiMan = ve.man !== man;
   app.innerHTML = v(); ve.man = man;
+  if (moiMan) { vuaXepXong = false; chayCountUp(app); }
   app.querySelectorAll(dai).forEach((x, i) => { if (cuon[i]) x.scrollLeft = cuon[i]; });
   const tim = tro >= 0 && document.getElementById('tim');
   if (tim) { tim.focus({ preventScroll:true }); tim.setSelectionRange(tro, tro); }
@@ -1668,7 +1711,8 @@ document.addEventListener('click', e => {
   if (a === 'tab') { tab = el.dataset.t; rung(); ve(); scrollTo(0, 0); }
   else if (a === 'bdngay') { bdNgayChon = Number(el.dataset.i); rung(); ve(); }
   else if (a === 'bdthang') { bdThangChon = Number(el.dataset.i); rung(); ve(); }
-  else if (a === 'xepnhanh') { rung(); goi({ api:'dm', id:el.dataset.id, ten:el.dataset.dm }, 'Đã xếp vào ' + el.dataset.dm); }
+  else if (a === 'xepnhanh') { vuaXepXong = true; rung('ok'); goi({ api:'dm', id:el.dataset.id, ten:el.dataset.dm }, 'Đã xếp vào ' + el.dataset.dm); }
+  else if (a === 'bdchon') { const t = el.dataset.ten; rung(); if (bdDmChon === t) { bdDmChon = ''; sheetDmChiTiet(t, 'thang'); } else { bdDmChon = t; ve(); } }
   else if (a === 'xemtatca') { tab = 'gd'; subGd = 'ds'; rung(); ve(); scrollTo(0, 0); }
   else if (a === 'anso') { anSo = !anSo; try { localStorage.setItem('an_so', anSo ? '1' : '0'); } catch (err) {} rung(); ve(); }
   else if (a === 'chuyennhanh') { nhap = { kieu:'chuyen', tien:'', dm:'', vi:viMoi(), viDen:'', ngay:khoaNgay(Date.now()), ghi:'' }; rung(); sheetThem(); }
@@ -1824,7 +1868,7 @@ document.addEventListener('click', e => {
       ' (lệch ' + (lech >= 0 ? '+' : '−') + vnd(Math.abs(lech)) + ', ' + (kieu === 'bu' ? 'tạo khoản Đối soát không tính chi tiêu' : 'chỉnh thẳng số dư đầu') + ')?';
     xacNhan(moTa, () => { dongSheet(); goi({ api:'sodu', vi:el.dataset.vi, tien, kieu }, 'Đã cập nhật số dư'); });
   }
-  else if (a === 'giukhac') { themGiuKhac(el.dataset.id); rung('ok'); goi({ api:'giukhac', id:el.dataset.id }, 'Đã giữ ở Khác'); }
+  else if (a === 'giukhac') { vuaXepXong = true; themGiuKhac(el.dataset.id); rung('ok'); goi({ api:'giukhac', id:el.dataset.id }, 'Đã giữ ở Khác'); }
   else if (a === 'mhnguoi') { const o = document.getElementById(el.dataset.o); if (o) o.value = el.dataset.v; rung(); }
   else if (a === 'gskieu') { docSuaApp(); suaGd.kieu = el.dataset.v; if (suaGd.kieu === 'chi' || suaGd.kieu === 'thu') { const ds = dmChon(suaGd.kieu === 'thu'), goc = JSON.parse(gdGoc); if (suaGd.kieu === goc.kieu) suaGd.dm = goc.dm; else if (!ds.some(d => d.ten === suaGd.dm)) suaGd.dm = (ds[0] || {}).ten || ''; } rung(); sheetGd(suaGd.id, true); }
   else if (a === 'chondm') { el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); rung(); }
